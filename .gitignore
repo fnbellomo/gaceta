@@ -1,0 +1,55 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Virtualenvs
+.venv/
+eval/.venv/
+eval/tools/*/.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Tool caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Pipeline outputs (regenerable)
+data/
+*.duckdb
+*.duckdb.*
+*.parquet
+*.tgz
+boletin_grafo.duckdb
+
+# Model weights
+*.safetensors
+*.gguf
+*.bin
+models/
+
+# Local agent notes
+.agent-tasks/
+
+# Notebooks
+notebooks/.ipynb_checkpoints/
+.ipynb_checkpoints/
+
+# PDFs except the tiny public sample under tests/fixtures
+*.pdf
+!tests/fixtures/**/*.pdf
