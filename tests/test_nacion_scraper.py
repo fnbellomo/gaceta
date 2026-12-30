@@ -16,6 +16,7 @@ import pytest
 # gaceta.scrapers.nacion <-> gaceta.sources have a pre-existing import cycle;
 # importing gaceta.sources first (as the CLI/registry does) resolves it.
 import gaceta.sources  # noqa: F401  # isort: skip
+from .conftest import require_fixture
 from gaceta.scrapers.nacion import _inspect_pdf, edition_date_from_text, edition_date_in_pdf
 
 FIXTURES = Path(__file__).parent / "fixtures" / "nacion"
@@ -106,7 +107,7 @@ def test_inspect_pdf_bad_when_truncated(tmp_path: Path) -> None:
     ],
 )
 def test_edition_date_in_pdf_on_versioned_fixtures(fname: str, expected: date) -> None:
-    assert edition_date_in_pdf(FIXTURES / fname) == expected
+    assert edition_date_in_pdf(require_fixture(FIXTURES / fname)) == expected
 
 
 def test_mismatch_severity_previous_edition_is_no_edition() -> None:

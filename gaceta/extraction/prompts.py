@@ -1,7 +1,8 @@
 """Instrucciones estáticas (cacheables) para la extracción por tipo de ítem.
 
-Portadas de .agent-tasks/model-compare/schemas.py (prompt v1 del piloto) sin el bloque
+Portadas del prompt v1 del piloto, sin el bloque
 "ESQUEMA JSON DE SALIDA": el schema ahora lo manda pydantic-ai como structured output.
+El código del experimento no está incluido en este repo.
 Nada dinámico (fechas, ids) acá: así el prefijo es idéntico para todos los ítems del tipo
 y el proveedor lo puede cachear. Cualquier cambio de texto => subir PROMPT_VERSION.
 """

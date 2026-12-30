@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from .conftest import require_fixture
 from gaceta.parser import GacetaParser
 from gaceta.sources.cordoba import (
     JUDICIALES,
@@ -15,7 +16,7 @@ FIXTURES = Path(__file__).parent / "fixtures" / "cordoba"
 
 
 def _pdf(filename: str) -> Path:
-    return FIXTURES / filename
+    return require_fixture(FIXTURES / filename)
 
 
 def test_cordoba_sociedades_item_count() -> None:

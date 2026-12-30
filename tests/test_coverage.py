@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from .conftest import require_fixture
 from gaceta.parser import GacetaParser
 from gaceta.parser.schemas import Item
 from gaceta.pipeline.coverage import Coverage, LostRun, measure_coverage
@@ -23,7 +24,7 @@ DAY = date(2026, 12, 4)
 
 def _split(name: str) -> tuple[list[Item], Coverage]:
     provincia, year, month, day, seccion = name.split("-")
-    pdf = FIXTURES / f"{name}.pdf"
+    pdf = require_fixture(FIXTURES / f"{name}.pdf")
     style = get_section(provincia, seccion).style_for(date(int(year), int(month), int(day)))
     items = GacetaParser(style).split(pdf)
     ignore = threshold_for(provincia, seccion).not_a_notice
@@ -101,7 +102,7 @@ def test_nacion_succession_tables_have_no_markers_and_are_kept() -> None:
 
 
 def test_a_missing_item_is_reported() -> None:
-    pdf = FIXTURES / "gba-2026-12-04-primera.pdf"
+    pdf = require_fixture(FIXTURES / "gba-2026-12-04-primera.pdf")
     items, _ = _split("gba-2026-12-04-primera")
     style = get_section("gba", "primera").style
     longest = max(items, key=lambda i: len(i.body))

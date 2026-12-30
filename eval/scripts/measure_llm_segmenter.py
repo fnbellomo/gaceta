@@ -95,7 +95,7 @@ async def main() -> None:
         "",
         "Compara el heuristico de profundidad de heading (`heading_filter.py`) contra",
         "un clasificador LLM barato (`llm_segmenter.py`, modelo "
-        f"`gemini-3.5-flash-lite`) que lee el texto crudo de MinerU directamente y",
+        "`gemini-3.5-flash-lite`) que lee el texto crudo de MinerU directamente y",
         "devuelve markers verbatim de inicio de entidad, sin depender de la",
         "jerarquia de headings markdown.",
         "",

@@ -1,18 +1,17 @@
 # Esquema de extracción (borrador v0.1)
 
-Estado: **propuesta, sin cablear**. No cambia código ni tablas. Borrador pydantic
-ejecutable en `.agent-tasks/schema-research/extraction_schema_draft.py`
-(genera JSON Schema: envelope completo ≈30 KB; cada sub-esquema ≈9–11 KB).
+Estado: **propuesta, sin cablear**. No cambia código ni tablas. El borrador pydantic
+ejecutable de esta investigación no está incluido en este repo
+(generaba JSON Schema: envelope completo ≈30 KB; cada sub-esquema ≈9–11 KB).
 Cómo elegir el método de cada campo: ver `docs/extraction-approaches.md`.
 
 Mediciones sobre `boletin_grafo.duckdb` (rebuild del 2026-12-08, solo lectura):
 24.925 `items_raw` de 174 boletines (Nación, CABA y Córdoba: 9 ediciones
 2026-11-24..12-04; GBA: 18 ediciones 2026-11-06..12-04), 52,3 M caracteres de
-`body`. Scripts reproducibles: `.agent-tasks/schema-research/coverage.py` (regex
-por provincia/sección) y `classify.py` (clasificador por reglas + cobertura por
-tipo). Salidas: `coverage.out` y `classify.out`.
+`body`. Los scripts de medición (regex por provincia/sección y clasificador por
+reglas + cobertura por tipo) y sus salidas no están incluidos en este repo.
 
-Objetivo (MEMORY.md, brain `projects/gaceta/PROFILE.md`): el grafo
+Objetivo (MEMORY.md): el grafo
 persona ↔ empresa ↔ cargo ↔ organismo ↔ licitación. Todo lo que no alimenta una
 arista de ese grafo se extrae liviano o se deja en `otros`.
 
@@ -44,7 +43,8 @@ arista de ese grafo se extrae liviano o se deja en `otros`.
 ## 2. Tipos de ítem (clasificador por reglas, v0)
 
 Orden de reglas: `part` → (`provincia`, `seccion`) → regex sobre los primeros 600
-caracteres → regex de verbo de designación en el cuerpo. Código en `classify.py`.
+caracteres → regex de verbo de designación en el cuerpo. El clasificador de esa
+medición no está incluido en este repo.
 Conteos sobre los 24.925 ítems:
 
 | item_type | ítems | prom. chars | de dónde viene (top) | valor para el grafo |
@@ -86,7 +86,7 @@ Ese clasificador está **sin validar**. Es la primera tarea del gold set (≥100
 **Skip** (no se extrae, se guarda `estado=skip`): CABA trimestrales, la nómina de
 diarios inscriptos, junta electoral y balances. **Otros** (solo envelope y
 menciones por regex/NER): partidos políticos, comunicados varios. No existe hoy
-una categoría `otros` (brain `PROFILE.md`); esta propuesta la agrega.
+una categoría `otros`; esta propuesta la agrega.
 
 ## 3. Envelope común (`ItemExtraction`)
 
@@ -109,9 +109,7 @@ Todo valor extraído es `Valor{texto, evidencia:[inicio,fin), metodo, confianza}
 El `texto` es una copia literal (la regla actual de los prompts) y la forma
 normalizada (`iso`, `valor`, `digitos`, `*_key`) la calcula **código
 determinístico**. La `evidencia` en offsets permite QA tipo Drex (respuesta con
-cita; brain `topics/parsers-pdf-y-ocr.md`, ítem
-`items/2026/2026-11-23-drex-extraccion-con-citas.md`) y sirve directo como span
-para entrenar GLiNER o spaCy.
+cita) y sirve directo como span para entrenar GLiNER o spaCy.
 
 ## 4. Nodos, claves de normalización y dedup
 
@@ -136,7 +134,7 @@ Leyenda de métodos: **E** = estructura (StyleProfile/part/entity), **R** = rege
 (+ parser), **N** = NER entrenado (GLiNER/spaCy), **L** = LLM local con
 decodificación restringida, **C** = LLM cloud. "Cob." es el % de ítems del tipo en
 que la regex encontró *algo* (es un techo de recall, no una precisión), según
-`classify.out`.
+la salida de esa medición.
 
 ### 5.1 `acto_designacion` (849) y `acto_normativo` (3.478)
 
@@ -268,7 +266,6 @@ que la regex encontró *algo* (es un techo de recall, no una precisión), según
    alcanza con guardar el causante para dedup?
 2. ¿Partidos políticos (autoridades partidarias) entra como PEP más adelante?
 3. Datos personales (DNI, domicilio, estado civil) de particulares: definir qué se
-   guarda y qué se publica. El brain advierte lo mismo para la "People API"
-   (`items/2026/2026-11-26-jev-mas-grafos-de-conocimiento.md`).
+   guarda y qué se publica. La misma cautela aplica a una "People API".
 4. Profundidad en `acto_normativo`: ¿solo firmantes y adjudicaciones, o también
    subsidios/beneficiarios?

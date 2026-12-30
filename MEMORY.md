@@ -98,7 +98,7 @@ gaceta/                    # este proyecto
   data/{provincia}/{YYYY}/{MM}/   # cache del scraper, gitignored, regenerable
   docs/                    # recipes.md, calibration-status.md
   eval/                    # harness QA
-  notebooks/
+  notebooks/               # demo.ipynb, pipeline_smoke.ipynb
   tests/
     fixtures/              # muestra pública chica; el set completo de tests/eval no está en este repo
   .cursor/skills/calibrate-styleprofile/   # .claude/skills/ → symlink

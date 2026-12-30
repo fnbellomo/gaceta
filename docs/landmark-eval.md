@@ -1,7 +1,7 @@
 # Landmark-1 (Landbase) — piloto 2026-12-20
 
-Código: `.agent-tasks/model-compare/landmark/` (client.py, specs.py, run_pilot.py, score5.py, diag.py, conf.py).
-Salida: `.agent-tasks/model-compare/results/pilot-5-landmark/landmark.jsonl`. Referencia: Opus ex-1.0 (pilot-3).
+El código del piloto (cliente, specs, corrida, scoring) y la salida JSONL no están
+incluidos en este repo. Referencia: Opus ex-1.0 (pilot-3).
 
 ## Hechos de la API (verificados)
 - `POST https://api.landbase.com/inference/extractions`, Bearer. **Cloudflare bloquea el User-Agent de urllib (403, code 1010)**: mandar otro UA.
@@ -23,8 +23,8 @@ Ruteo por ítem inútil: 92% de los ítems tienen algún campo <0,9.
 No medido: precisión real (sin gold humano), efecto del ruido de Opus como referencia.
 
 ## Adenda 2026-12-20 — gold parcial por adjudicación ciega
-Scripts en `.agent-tasks/model-compare/landmark/` (mkcases, truth, ensemble, analysis, cmp_variants). Casos y veredictos en
-`results/adjudicacion_{ciego,clave,veredictos}.json`. El árbitro es un agente-LLM ciego (NO humano); 25/127 casos marcados "dudosa".
+Los scripts de la adjudicación (casos, verdad, ensemble, análisis, variantes) y los
+JSON de casos y veredictos no están incluidos en este repo. El árbitro es un agente-LLM ciego (NO humano); 25/127 casos marcados "dudosa".
 Universo: 401 campos escalares de 93 ítems; los 274 campos donde los 4 modelos coinciden se asumen correctos (cota superior).
 
 | modelo | acierto en 127 campos en disputa | acierto global estimado |

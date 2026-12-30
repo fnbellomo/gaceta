@@ -1,8 +1,8 @@
 # Prueba de backfill: 2014, 2018 y 2022 (2026-12-21)
 
 Una semana hábil por era (2014-09-15/19, 2018-09-17/21, 2022-09-19/23) en Nación, CABA, GBA y
-Córdoba: descarga + split con los perfiles 2026, sin LLM. Scripts, DBs y PDFs en
-`.agent-tasks/backfill-smoke/` (`run.sh`, `summary.py`, `volume.py`, `try_profiles.py`).
+Córdoba: descarga + split con los perfiles 2026, sin LLM. Los scripts, DBs y PDFs
+de esa prueba no están incluidos en este repo.
 
 ## Descarga: funciona en las 4
 - Las fechas de 2014 se bajan con los scrapers actuales. No hay escaneados: todo tiene texto.

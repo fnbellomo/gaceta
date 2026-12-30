@@ -15,6 +15,7 @@ results/fase_nacion_qa.md.
 
 from pathlib import Path
 
+from .conftest import require_fixture
 from gaceta.parser import GacetaParser
 from gaceta.sources.nacion import SEGUNDA
 
@@ -25,7 +26,7 @@ def test_nuevos_label_does_not_merge_into_entity_name() -> None:
     """nacion-qa-segunda-random-4: the "NUEVOS" subsection boilerplate label used
     to merge into the next entity's name ("NUEVOS ACTIVE CONSULTING S.A." instead
     of "ACTIVE CONSULTING S.A.")."""
-    pdf = FIXTURES / "2026-05-20-segunda.pdf"
+    pdf = require_fixture(FIXTURES / "2026-05-20-segunda.pdf")
     items = GacetaParser(SEGUNDA).split(str(pdf), pages=[33])
     entities = [i.entity for i in items]
     assert "ACTIVE CONSULTING S.A." in entities
@@ -37,7 +38,7 @@ def test_bare_nuevos_block_is_not_dropped_pages_64_66() -> None:
     pp. 65-66 has the label as its only heading. The old span_filter dropped the
     label, the block lost its entity and the splitter discarded it with its table
     (QA 11/12). It must survive as its own item with the table content."""
-    pdf = FIXTURES / "2026-05-20-segunda.pdf"
+    pdf = require_fixture(FIXTURES / "2026-05-20-segunda.pdf")
     items = GacetaParser(SEGUNDA).split(str(pdf), pages=[64, 65, 66])
     assert len(items) == 3
     nuevos = [i for i in items if i.entity == "NUEVOS"]
@@ -48,7 +49,7 @@ def test_bare_nuevos_block_is_not_dropped_pages_64_66() -> None:
 def test_no_entity_keeps_a_glued_label_prefix_full_pdf() -> None:
     """Across the whole 2026-05-20 segunda, labels glued to a real name are stripped
     and bare-label blocks are kept (284 items; was 281 with the old filter)."""
-    pdf = FIXTURES / "2026-05-20-segunda.pdf"
+    pdf = require_fixture(FIXTURES / "2026-05-20-segunda.pdf")
     items = GacetaParser(SEGUNDA).split(str(pdf))
     assert not any(i.entity.startswith(("NUEVOS ", "ANTERIORES ")) for i in items)
     assert sum(1 for i in items if i.entity in ("NUEVOS", "ANTERIORES")) >= 3

@@ -3,7 +3,7 @@ pipeline (live) y eval (batch).
 
     from gaceta.extraction import classify, build_agent, extract_live, submit_batch, collect_batch
 
-Ver docs en .agent-tasks/model-compare/DESIGN_extraction_refactor.md.
+El diseño del refactor de extracción no está incluido en este repo.
 """
 
 from .agents import ExtractionDeps, OutputMode, build_agent, output_type_for

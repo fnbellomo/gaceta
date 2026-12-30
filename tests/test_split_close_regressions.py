@@ -13,6 +13,7 @@ import httpx
 import pytest
 
 import gaceta.sources  # noqa: F401  # isort: skip
+from .conftest import require_fixture
 from gaceta.parser import GacetaParser
 from gaceta.scrapers.gba import GbaScraper
 from gaceta.sources import caba, cordoba, gba
@@ -35,7 +36,9 @@ LIVE_CABA_BUNDLE = LIVE_DIR / "2026-11-24-decretos.pdf"
     ],
 )
 def test_cordoba_masthead_is_not_an_item(name: str, profile) -> None:
-    items = GacetaParser(profile).split(str(FIX / "cordoba" / f"2026-05-20-{name}.pdf"))
+    items = GacetaParser(profile).split(
+        str(require_fixture(FIX / "cordoba" / f"2026-05-20-{name}.pdf"))
+    )
     assert items
     for it in items:
         assert "boletinofi" not in it.entity.lower().replace(" ", "")
@@ -55,7 +58,9 @@ def test_cordoba_masthead_pattern() -> None:
     [("primera", gba.PRIMERA), ("segunda", gba.SEGUNDA), ("tercera", gba.TERCERA)],
 )
 def test_gba_colophon_not_in_items(name: str, profile) -> None:
-    items = GacetaParser(profile).split(str(FIX / "gba" / f"2026-05-20-{name}.pdf"))
+    items = GacetaParser(profile).split(
+        str(require_fixture(FIX / "gba" / f"2026-05-20-{name}.pdf"))
+    )
     assert items
     for it in items:
         assert "Subsecretaría Legal y Técnica" not in it.body
@@ -89,7 +94,7 @@ def test_caba_trailer_start_synthetic() -> None:
 
 
 def test_caba_no_signature_item_in_last_section() -> None:
-    pdf = FIX / "caba" / "2026-05-20-completo.pdf"
+    pdf = require_fixture(FIX / "caba" / "2026-05-20-completo.pdf")
     ranges = _detect_ranges(pdf)
     for seccion, rng in ranges.items():
         items = GacetaParser(caba.SECTIONS[seccion].style).split(str(pdf), pages=list(rng))
@@ -110,10 +115,10 @@ def test_caba_trimestral_filter_unit() -> None:
     assert f(_span("Arial", 11.0, 16777215, " "), 0)
 
 
-@pytest.mark.skipif(not LIVE_CABA.exists(), reason="PDF vivo 2026-11-27 no descargado")
 def test_caba_trimestrales_live_layout() -> None:
-    rng = _detect_ranges(LIVE_CABA)["trimestrales"]
-    items = GacetaParser(caba.TRIMESTRALES).split(str(LIVE_CABA), pages=list(rng))
+    pdf = require_fixture(LIVE_CABA)
+    rng = _detect_ranges(pdf)["trimestrales"]
+    items = GacetaParser(caba.TRIMESTRALES).split(str(pdf), pages=list(rng))
     assert len(items) == 2
     assert all(it.entity.strip() == "Vicejefatura de Gobierno" for it in items)
     assert "Trimestre N.° 3/26" in items[0].body
@@ -164,8 +169,7 @@ def test_caba_cover_page_detection() -> None:
     assert not caba._is_cover_page("Publíquese en el Boletín Oficial")
 
 
-@pytest.mark.skipif(not LIVE_CABA_BUNDLE.exists(), reason="PDF vivo 2026-11-24 no descargado")
 def test_caba_bundled_extra_edition_skipped() -> None:
     # 2026-11-24 = BO-7500 (págs 0-6) + BO-7499 (cover p7, sumario p8-27).
-    ranges = _detect_ranges(LIVE_CABA_BUNDLE)
+    ranges = _detect_ranges(require_fixture(LIVE_CABA_BUNDLE))
     assert ranges["decretos"].start == 28

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pymupdf
 
+from .conftest import require_fixture
 from gaceta.parser import GacetaParser
 from gaceta.parser._extract import _extract_tables
 from gaceta.sources.nacion import PRIMERA
@@ -86,7 +87,7 @@ def test_regression_table_content_survives_into_item_body() -> None:
     """Real fixture that motivated this fix: nacion/2026-05-20-primera.pdf page 55
     has a "TASA ACTIVA" interest-rate table inside the BANCO DE LA NACIÓN ARGENTINA
     item. Before the fix, item.body had none of the table's data at all."""
-    pdf = FIXTURES / "2026-05-20-primera.pdf"
+    pdf = require_fixture(FIXTURES / "2026-05-20-primera.pdf")
     parser = GacetaParser(PRIMERA)
     items = parser.split(str(pdf), pages=[55])
 

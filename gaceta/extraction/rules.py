@@ -1,6 +1,7 @@
 """Capa determinística: clasificador de tipo de ítem por reglas + helpers de regex/normalización.
 
-Portado de .agent-tasks/model-compare/f0.py (mismas reglas). Sin dependencias de LLM.
+Clasificador por reglas (mismas reglas que el experimento original). Sin dependencias de LLM.
+El código del experimento no está incluido en este repo.
 """
 from __future__ import annotations
 

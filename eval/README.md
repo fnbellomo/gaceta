@@ -36,8 +36,11 @@ tools/
 scripts/
   build_ground_truth.py       # ground truth Fase 0/1 (bootstrapeado del baseline calibrado)
   build_ground_truth_fase2.py  # ground truth Fase 2 (bootstrapeado de Gemini vision)
-  run_fase3_downstream.py       # prueba de impacto en los extractores reales de gaceta
 ```
+
+El script de Fase 3 (`run_fase3_downstream.py`) se quitó: usaba el extractor
+viejo (`gaceta.extractor.agents`, un agente por sección). Ese paquete se
+reemplazó por `gaceta.extraction` (`build_agent` por tipo de ítem).
 
 ## Por que Docling y MinerU estan en entornos separados
 
@@ -55,8 +58,6 @@ export GEMINI_API_KEY=...          # o dejar que los adapters lo lean de ../.env
 
 uv run python -m pdf2md_eval.run_eval          # Fase 1: corpus de Nacion (calibrado)
 uv run python -m pdf2md_eval.run_eval fase2    # Fase 2: GBA/CABA/Cordoba/Neuquen + historico
-
-uv run python scripts/run_fase3_downstream.py  # Fase 3: impacto en extractores reales
 ```
 
 ### Usar Vertex AI en vez del free tier de AI Studio

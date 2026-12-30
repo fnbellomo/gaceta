@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from .conftest import require_fixture
 from gaceta.parser import GacetaParser
 from gaceta.sources.neuquen import COMPLETO, SECTIONS
 from gaceta.sources.registry import get_section
@@ -17,6 +18,7 @@ def test_neuquen_page_range() -> None:
 
 
 def test_neuquen_item_count() -> None:
+    require_fixture(PDF)
     section = SECTIONS["completo"]
     assert section.style is not None and section.page_range is not None
     items = GacetaParser(section.style).split(
@@ -27,6 +29,7 @@ def test_neuquen_item_count() -> None:
 
 
 def test_neuquen_entity_exclude_keeps_labels_out_of_entity() -> None:
+    require_fixture(PDF)
     items = GacetaParser(COMPLETO).split(str(PDF), pages=list(range(1, 10)))
     assert items
     # Labels like "Localidad:" / "Objeto:" must not appear as standalone entities

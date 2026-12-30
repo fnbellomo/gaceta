@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from .conftest import require_fixture
 from gaceta.parser import GacetaParser
 from gaceta.sources.caba import SECTIONS, _detect_ranges
 from gaceta.sources.registry import get_section, style_profiles
@@ -50,12 +51,14 @@ _EXPECTED_RANGES = {
 
 
 def test_detect_ranges_matches_known_boundaries() -> None:
+    require_fixture(PDF)
     detected = _detect_ranges(PDF)
     assert detected == _EXPECTED_RANGES
 
 
 @pytest.mark.parametrize("seccion", list(_EXPECTED))
 def test_caba_page_range_detector_wired(seccion: str) -> None:
+    require_fixture(PDF)
     section = get_section("caba", seccion)
     assert section is not None
     assert section.page_range_detector is not None
@@ -66,6 +69,7 @@ def test_caba_page_range_detector_wired(seccion: str) -> None:
 
 @pytest.mark.parametrize("seccion", list(_EXPECTED))
 def test_caba_section_item_count(seccion: str) -> None:
+    require_fixture(PDF)
     section = SECTIONS[seccion]
     assert section.style is not None and section.page_range_detector is not None
     pages = list(section.page_range_detector(PDF))
@@ -88,7 +92,7 @@ def test_caba_detection_generalizes_across_live_week(fname: str) -> None:
     """The whole point of dynamic detection: unlike the old frozen page_range,
     it must not error or starve a section on editions with a different page
     count than the calibration PDF."""
-    pdf = _pdf(fname)
+    pdf = require_fixture(_pdf(fname))
     ranges = _detect_ranges(pdf)
     assert "decretos" in ranges and len(ranges["decretos"]) > 0
 

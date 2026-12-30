@@ -10,6 +10,7 @@ from pathlib import Path
 import pymupdf
 import pytest
 
+from .conftest import require_fixture
 from gaceta.parser import GacetaParser
 from gaceta.parser.schemas import Item
 from gaceta.sources.config import Era, SectionConfig
@@ -22,7 +23,7 @@ def _parse(name: str) -> list[Item]:
     provincia, year, month, day, seccion = name.split("-")
     fecha = date(int(year), int(month), int(day))
     style = get_section(provincia, seccion).style_for(fecha)
-    return GacetaParser(style).split(FIXTURES / f"{name}.pdf")
+    return GacetaParser(style).split(require_fixture(FIXTURES / f"{name}.pdf"))
 
 
 @pytest.mark.parametrize(
@@ -30,7 +31,7 @@ def _parse(name: str) -> list[Item]:
     ["nacion-2014-09-16-segunda", "nacion-2016-04-08-tercera", "nacion-2018-09-18-segunda"],
 )
 def test_nacion_has_one_item_per_marker(name: str) -> None:
-    with pymupdf.open(FIXTURES / f"{name}.pdf") as doc:
+    with pymupdf.open(require_fixture(FIXTURES / f"{name}.pdf")) as doc:
         text = "".join(page.get_text() for page in doc)
     expected = len(set(re.findall(r"#\s*I\s*(\d+)", text)))
     items = _parse(name)
@@ -101,10 +102,10 @@ def test_current_editions_keep_the_calibrated_profile() -> None:
 def test_nacion_transition_year_is_decided_by_the_masthead() -> None:
     """The item count is right with either profile; only `part` gives it away."""
     section = get_section("nacion", "segunda")
-    pdf = FIXTURES / "nacion-2025-04-08-segunda.pdf"
+    pdf = require_fixture(FIXTURES / "nacion-2025-04-08-segunda.pdf")
     style = section.style_for(date(2024, 12, 2), pdf)
     assert style is section.style
     assert {i.part for i in GacetaParser(style).split(pdf)} == {"SOCIEDADES ANÓNIMAS"}
 
-    old = FIXTURES / "nacion-2018-09-18-segunda.pdf"
+    old = require_fixture(FIXTURES / "nacion-2018-09-18-segunda.pdf")
     assert section.style_for(date(2024, 12, 2), old) is section.eras[1].style

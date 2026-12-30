@@ -2,46 +2,40 @@
 
 Estado: investigación y propuesta (2026-12-08). Acompaña a
 `docs/extraction-schema.md`. No se hizo ninguna llamada a modelos pagos: todos los
-números de costo son **estimaciones** con los supuestos explícitos de §6.
+números de costo son **estimaciones** con los supuestos explícitos de §5.
 
-## 1. Qué dice el brain (`/workspace/brain`)
+## 1. Antecedentes de investigación
 
-Se buscó (rg) en toda la wiki: structured output, extracción, NER, GLiNER,
-spaCy, fine-tuning, LoRA, destilación, Ollama, MLX, NuExtract, outlines,
+Se revisó la documentación previa del proyecto sobre structured output, extracción,
+NER, GLiNER, spaCy, fine-tuning, LoRA, destilación, Ollama, MLX, NuExtract, outlines,
 xgrammar, constrained, batch, caching, Anthropic, Claude, Llama, Meta y "system
-one". **No hay nada** sobre spaCy, GLiNER, NuExtract, Ollama, MLX, decodificación
+one". **No había nada** sobre spaCy, GLiNER, NuExtract, Ollama, MLX, decodificación
 restringida, fine-tuning para extracción ni sobre Batch o caching de Anthropic.
-Las decisiones de gaceta están vacías (`projects/gaceta/DECISIONS.md`: "Sin
-decisiones registradas todavía"). Lo relevante:
+Lo relevante:
 
-- `projects/gaceta/PROFILE.md`: el objetivo es el grafo persona↔empresa↔cargo↔
-  licitación. Hoy hay una llamada a Gemini 2.0-flash por ítem, no hay categoría
-  `otros`, no se loguean tokens y los extractores están poco probados a escala.
-- `topics/parsers-pdf-y-ocr.md`, ítem `items/2026/2026-11-23-drex-extraccion-con-citas.md`:
-  Drex (Nace AI) responde con span y coordenadas y marca 84,1 en ExtractBench. Se
+- El objetivo es el grafo persona↔empresa↔cargo↔licitación. En esa fecha había
+  una llamada a Gemini 2.0-flash por ítem, no había categoría `otros`, no se
+  logueaban tokens y los extractores estaban poco probados a escala.
+- Drex (Nace AI) responde con span y coordenadas y marca 84,1 en ExtractBench. Se
   sugiere para QA de campos LLM. → En el esquema, el `evidencia` de cada campo.
-- `items/2026/2026-11-30-vercel-ai-gateway-modelos-de-extraccion.md`: modelos de
-  extracción en el AI Gateway (ScaleDown Extract-1) con confianza por campo, en
-  la nube.
-- `topics/modelos-locales.md`, ítem `items/2026/2026-12-07-medextractor-liquid-extraccion-clinica.md`:
-  MedExtractor (Liquid) es un encoder de 359M sobre LFM2.5 que extrae hasta 24
+- Modelos de extracción en el AI Gateway (ScaleDown Extract-1) con confianza por
+  campo, en la nube.
+- MedExtractor (Liquid) es un encoder de 359M sobre LFM2.5 que extrae hasta 24
   campos definidos por el usuario, con spans exactos o null. Saca 63,8 F1 contra
   53,6 del mejor GLiNER y empata con Gemma 4 31B (64,0), a 0,3 s por nota en CPU.
-  Está entrenado en inglés biomédico. Es la evidencia más fuerte del brain de que
+  Está entrenado en inglés biomédico. Es la evidencia más fuerte de que
   un modelo chico especializado alcanza a uno grande en extracción por campos.
-- `topics/ontologias-grafos.md`, ítems `2026-11-26-jev-mas-grafos-de-conocimiento.md`
-  y `2026-11-28-minicpm-ocr-y-jev-calificador.md`:
+- Sobre ontologías y grafos:
   - Usar **Jev** (preguntas Choice/Noul/Score) para poblar y puntuar aristas del
     grafo. Esto es el "System One", ver §3.4.
   - MiniCPM-OCR **Jev** (2B) es *otro* modelo con el mismo nombre: puntúa la
     calidad de una página extraída.
-  - Hyper-Extract (`2026-11-30-hyper-extract-grafos-desde-documentos.md`): LLM →
-    grafos y líneas de tiempo.
+  - Hyper-Extract: LLM → grafos y líneas de tiempo.
   - NVIDIA Auto Ontology es una capa de consulta, no un extractor.
-- `items/2026/2026-11-25-gray-swan-red-teaming-fine-tuning.md`: habla de
-  fine-tuning, pero de cómo deshace la seguridad de un modelo. No aplica.
+- Hay material sobre fine-tuning que trata de cómo deshace la seguridad de un
+  modelo. No aplica.
 
-Conclusión: el brain respalda el enfoque de **spans con evidencia** y el de
+Conclusión: los antecedentes respaldan el enfoque de **spans con evidencia** y el de
 **modelo chico especializado**, más un **puntaje por arista**. Todo lo demás se
 investigó en la web.
 
@@ -103,10 +97,9 @@ De los 24.925 ítems (52,3 M caracteres), ver `extraction-schema.md` §2:
   https://numind.ai/blog/outclassing-frontier-llms-nuextract-2-0 ·
   https://huggingface.co/numind/NuExtract-2.0-2B
   Es el candidato local natural para sociedades y licitaciones.
-- **En la Mac hoy**: no están instalados Ollama, LM Studio ni llama.cpp. Hay
-  `mlx` 0.32 y `mlx_vlm` en el venv `.agent-tasks/docling-test`. **El disco tiene
-  36 GB libres (92 % usado)**: alcanza para 2–3 modelos 4-bit de 2–8B, no para
-  más.
+- **En una máquina de desarrollo típica**: si no están instalados Ollama, LM
+  Studio ni llama.cpp, el disco libre suele alcanzar para 2–3 modelos 4-bit de
+  2–8B, no para más.
 
 ### 3.3 Fine-tuning LoRA
 - **Local con mlx-lm**: QLoRA automático si el modelo está cuantizado.
@@ -141,8 +134,8 @@ pasada y devuelve probabilidades sobre opciones tipadas (`choice`, `noul`,
   https://docs.tokios.com/concepts/system-one-models
 - Variante académica: Koa-decision usa tokens atómicos de etiqueta y es
   competitiva con modelos de frontera en ruteo a ~0,5 s. https://arxiv.org/html/2609.36115
-- Coincide con el brain: Jev con Choice/Noul/Score para poblar y puntuar aristas
-  (`items/2026/2026-11-26-jev-mas-grafos-de-conocimiento.md`).
+- Coincide con los antecedentes: Jev con Choice/Noul/Score para poblar y puntuar
+  aristas del grafo.
 
 Para gaceta sirve en las decisiones cerradas: `item_type` cuando las reglas dudan,
 "¿este acto *designa* o solo menciona?", `tipo_movimiento`, `actos[]` societarios,
@@ -150,9 +143,8 @@ Para gaceta sirve en las decisiones cerradas: `item_type` cuando las reglas duda
 antes de entrar al grafo. **No** sirve para extraer spans ni valores.
 
 Interpretaciones alternativas, menos probables: (b) "System 1" como modelo rápido
-en general, por oposición a un "System 2" que razona. (c) Que haya querido decir
+en general, por oposición a un "System 2" que razona. (c) Que se haya querido decir
 "system prompts", es decir, optimizar prompts (DSPy, el mismo que usa LANTNER).
-**A confirmar con Franco.**
 
 Pendiente de verificar: si el entrenamiento de Unsloth corre en Apple Silicon o
 necesita GPU NVIDIA (Colab o alquiler). La doc dice que la app "works on macOS",
@@ -186,7 +178,7 @@ pero los benchmarks son en GPU.
     (16-dic 04:59 hora de Buenos Aires)**, con límite de 150 RPM y 3 M TPM.
   - Muse Spark 1.3: $1,25/$4,25. En "Contributor mode" baja a $0,10/$0,20 a
     cambio de que Meta **use prompts y respuestas para entrenar**. Los boletines
-    son públicos, pero decide Franco.
+    son públicos; usar ese modo queda como decisión de política de datos.
   - Muse Wonder: $4/$20.
 - No encontré fine-tuning alojado en la Model API. El fine-tuning documentado es
   de Llama open-weight, local o en GPU propia.
@@ -235,8 +227,7 @@ o se paga cloud.
 - Un decision model (Unsloth) para item_type, tipo de movimiento, rol y puntaje de
   arista.
 
-Todo local en la Mac (vigilar el disco) o en una GPU alquilada por horas, si
-Franco lo aprueba.
+Todo local (vigilar el disco) o en una GPU alquilada por horas.
 
 **F4 – producción diaria.**
 - Capa F0 sobre todo.
@@ -246,19 +237,7 @@ Franco lo aprueba.
 - Auditoría semanal del 1–2 % con Claude o Meta, usando el gold como test de
   regresión.
 
-## 5. Qué confirmar con Franco
-
-1. **"50 mensuales y 100"**: ¿cuál es de quién? Por ejemplo, ¿US$50/mes de
-   Anthropic y US$100 de Meta, o al revés? ¿Son créditos de **API** (Console de
-   Anthropic o Meta Model API) o de una suscripción (claude.ai, Muse Code)? Los de
-   suscripción no sirven para Batch. ¿Vencen? ¿En qué workspace u org están?
-2. ¿Autoriza llamadas a APIs externas para el gold (aunque sean gratis, como
-   Ember)? ¿Acepta el Contributor mode de Meta?
-3. ¿"System one" eran los decision models (Jev/Laya) o los system prompts?
-4. ¿Se puede liberar disco (36 GB libres) o alquilar GPU para fine-tune?
-5. Las preguntas abiertas del esquema (§7 de `extraction-schema.md`).
-
-## 6. Estimaciones de costo (ESTIMACIONES, no medidas)
+## 5. Estimaciones de costo (ESTIMACIONES, no medidas)
 
 Supuestos:
 - ~4 caracteres por token en español legal. Con ±20 %, el snapshot de 52,3 M
@@ -284,7 +263,7 @@ Con cualquiera de las dos bolsas de créditos alcanza para varios gold sets y
 re-etiquetados. El costo real está en las horas de revisión humana de las
 discrepancias, no en los tokens.
 
-Local (sin medir en esta Mac). Throughput supuesto de un 3–4B 4-bit en M3 Pro:
+Local (sin medir). Throughput supuesto de un 3–4B 4-bit en M3 Pro:
 ~25–40 tok/s de generación. Con 500 tokens de salida da ~15–20 s por ítem, o sea
 ~5 h para 1.000 ítems por día. Sirve para el subset de alto valor, no para todo el
 corpus. GLiNER corre en el orden de decenas a cientos de ms por ítem. **Hay que

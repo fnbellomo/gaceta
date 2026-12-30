@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from .conftest import require_fixture
 from gaceta.parser import GacetaParser
 from gaceta.sources.gba import PRIMERA, SEGUNDA, TERCERA
 
@@ -9,7 +10,7 @@ FIXTURES = Path(__file__).parent / "fixtures" / "gba"
 
 
 def _pdf(filename: str) -> Path:
-    return FIXTURES / filename
+    return require_fixture(FIXTURES / filename)
 
 
 def test_gba_judicial_item_count() -> None:

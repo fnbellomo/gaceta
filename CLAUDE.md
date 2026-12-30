@@ -14,7 +14,7 @@ status live in `MEMORY.md` — this file is navigation + commands only.
 | `tests/fixtures/` | Tiny public PDF sample. The full curated set used by the private test/eval suites is not in this repo. |
 | `docs/` | `recipes.md`, `calibration-status.md` |
 | `eval/` | QA harness (separate uv project) |
-| `notebooks/` | `pipeline_smoke.ipynb` |
+| `notebooks/` | `demo.ipynb`, `pipeline_smoke.ipynb` |
 | `.cursor/skills/calibrate-styleprofile/` | How to author a new StyleProfile (`.claude/skills/` is a symlink for Claude Code) |
 
 ## Commands

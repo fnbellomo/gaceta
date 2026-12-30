@@ -6,8 +6,9 @@ Gaceta downloads Argentine official gazettes (*Boletines Oficiales*) for Nación
 CABA, Buenos Aires Province, Córdoba and Neuquén, parses each PDF into structured
 items with PyMuPDF and a per-section `StyleProfile`, and extracts entities with an
 LLM. Results land in DuckDB as a person / company / office / tender graph.
-This public tree ships code, docs and a tiny PDF sample. Full test fixtures,
-evaluation ground truth and pipeline outputs stay out of the repo.
+This public tree ships code, docs and a tiny PDF sample. Full test fixtures
+and evaluation ground truth are available on request or in a future release;
+pipeline outputs stay out of the repo. Tests that need a missing fixture skip.
 
 ## Qué es
 
@@ -168,8 +169,10 @@ Esta copia pública incluye solo una muestra de PDFs (menos de 1 MB) en
 `tests/fixtures/historic/` y `tests/fixtures/coverage/`. Varios tests de
 regresión, cobertura y scrapers necesitan el set completo
 (`tests/fixtures/{nacion,caba,gba,cordoba,neuquen}/` y el resto de
-`coverage/` / `historic/`), que vive en el monorepo privado. Esos tests fallan
-acá por archivo faltante; no es un bug del parser.
+`coverage/` / `historic/`). Si falta el PDF, el test se skipea
+(`fixture no incluido: …`); no es un bug del parser. Los fixtures completos de
+tests y el ground truth de evaluación están disponibles a pedido o en una
+futura release.
 
 El harness `eval/` es un proyecto uv aparte (`cd eval && uv sync && uv run pytest tests/`).
 Sus tests unitarios no necesitan ground truth. `eval/tests/test_heading_filter.py`
@@ -178,7 +181,8 @@ evaluación (`run_eval`, ground truth, QA Nación) sí necesitan
 `eval/pdf2md_eval/ground_truth/`, `eval/pdf2md_eval/results/` y los PDFs
 completos de `tests/fixtures/{provincia}/`. Esos datos no se publican: salen de
 boletines públicos, pero los edictos traen emails y datos de terceros, y
-`results/raw/` es voluminoso.
+`results/raw/` es voluminoso. El ground truth de evaluación también está
+disponible a pedido o en una futura release.
 
 ## Estructura
 
@@ -188,7 +192,7 @@ tests/                  # unitarios + regresiones; fixtures/ es una muestra
 scripts/                # daily.sh, calibrate_profile.py, inspect_nacion.py
 docs/                   # recipes, calibration-status, extraction, migrations
 eval/                   # harness PDF→MD (proyecto uv aparte)
-notebooks/              # pipeline_smoke.ipynb
+notebooks/              # demo.ipynb (sin outputs; pide PDFs en data/), pipeline_smoke.ipynb
 .cursor/skills/         # calibración de StyleProfile
 .claude/skills/         # symlink al skill de Cursor
 ```
@@ -204,14 +208,9 @@ notebooks/              # pipeline_smoke.ipynb
 - `scripts/daily.sh` no incluye Neuquén.
 - `docs/recipes.md` describe recetas vigentes; el cache de PDFs es
   `data/{provincia}/{YYYY}/{MM}/`, no un directorio plano.
-- `eval/scripts/run_fase3_downstream.py` todavía importa `gaceta.extractor.agents`
-  y `build_primera_agent` / `build_segunda_agent` / `build_tercera_agent`. Ese
-  paquete se reemplazó por `gaceta.extraction` (un `build_agent` por tipo de
-  ítem). El script no corre contra el código actual.
 - Fixtures completos, ground truth de eval y DuckDB de trabajo no están en este
-  repo.
-- Algunos docs (`docs/landmark-eval.md`, partes de `docs/extraction-*.md`)
-  citan notas de experimento en `.agent-tasks/`, que no se publican.
+  repo. Los fixtures y el ground truth están disponibles a pedido o en una
+  futura release.
 
 ## Roadmap
 
